@@ -7,6 +7,7 @@ export interface WallClockProps {
   label?: string
   size?: "lg" | "sm"
   now?: Date | null
+  is24Hour?: boolean
 }
 
 interface ZoneTimeParts {
@@ -106,6 +107,7 @@ export function WallClock({
   label = "UTC",
   size = "lg",
   now,
+  is24Hour = true,
 }: WallClockProps) {
   const [internalTime, setInternalTime] = useState<Date | null>(null)
 
@@ -163,8 +165,11 @@ export function WallClock({
   const minuteDegrees = baseMinuteDegrees + minuteRotation.current
   const hourDegrees = baseHourDegrees + hourRotation.current
 
+  const hours12 = hours24 % 12 || 12
+  const period = hours24 >= 12 ? "PM" : "AM"
+
   const digitalTime = time
-    ? `${hours24.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`
+    ? `${(is24Hour ? hours24 : hours12).toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`
     : "--:--:--"
 
   const isLarge = size === "lg"
@@ -300,14 +305,27 @@ export function WallClock({
         <div
           className={
             isLarge
-              ? "font-mono text-3xl md:text-4xl font-light tracking-widest text-foreground tabular-nums"
-              : "font-mono text-xl md:text-2xl font-light tracking-widest text-foreground tabular-nums"
+              ? "font-mono text-3xl md:text-4xl font-light tracking-widest text-foreground tabular-nums flex items-baseline"
+              : "font-mono text-xl md:text-2xl font-light tracking-widest text-foreground tabular-nums flex items-baseline"
           }
         >
-          {digitalTime}
+          <span>{digitalTime}</span>
+          {!is24Hour && time && (
+            <span
+              className={
+                isLarge
+                  ? "ml-2 text-sm md:text-base font-normal tracking-wider text-muted-foreground"
+                  : "ml-1.5 text-xs font-normal tracking-wider text-muted-foreground"
+              }
+            >
+              {period}
+            </span>
+          )}
         </div>
         {isLarge && (
-          <span className="text-xs text-muted-foreground tracking-wide">24-HOUR FORMAT</span>
+          <span className="text-xs text-muted-foreground tracking-wide">
+            {is24Hour ? "24-HOUR FORMAT" : "12-HOUR FORMAT"}
+          </span>
         )}
       </div>
     </div>
